@@ -172,7 +172,8 @@ def initialize_system():
     global config, market_env
 
     # 加载配置
-    config = load_config()
+    config_loader = load_config()
+    config = config_loader
 
     # 注册数据源类
     from src.data_sources.guba_source import GubaDataSource
@@ -199,7 +200,7 @@ def initialize_system():
 
     try:
         # 创建智能体
-        agent_configs = config.load_agent_configs()
+        agent_configs = config_loader.load_agent_configs()
 
         for agent_config in agent_configs:
             if not agent_config.get('enabled', False):

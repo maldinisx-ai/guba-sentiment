@@ -34,12 +34,9 @@ def main():
 
     # Load config
     print("Step 2: Load config...")
-    source_configs_list = ConfigLoader.load_source_configs(
-        str(project_root / 'config' / 'source_configs.yaml')
-    )
-    agent_configs_list = ConfigLoader.load_agent_configs(
-        str(project_root / 'config' / 'agent_configs.yaml')
-    )
+    config_loader = ConfigLoader()
+    source_configs_list = config_loader.load_source_configs()
+    agent_configs_list = config_loader.load_agent_configs()
     print("  [OK] Configurations loaded")
     print()
 

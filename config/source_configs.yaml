@@ -1,0 +1,47 @@
+# 数据源配置文件
+data_sources:
+  - name: "guba_enhanced"
+    type: "guba"
+    enabled: true
+    config:
+      api_endpoint: "internal"  # 使用现有爬虫
+      # 情绪分析器类型: dictionary | finbert
+      # - dictionary: 基于词典的规则方法（默认，无需额外依赖）
+      # - finbert: 基于 FinBERT 深度学习模型（需要安装 transformers torch）
+      sentiment_analyzer: "dictionary"
+
+      # FinBERT 配置（仅在使用 finbert 时生效）
+      sentiment_config:
+        model_name: "ProsusAI/finbert"  # FinBERT 模型名称
+        device: -1  # -1: CPU, 0+: GPU
+        batch_size: 32
+
+      enable_filtering: true
+      enable_topic_extraction: true
+
+      # 去噪参数
+      min_post_length: 10
+      spam_keywords: ["广告", "加群", "QQ", "微信"]
+
+      # 增强去噪选项
+      enable_dedup: true          # 启用重复内容检测
+      enable_garbage_filter: true # 启用垃圾内容检测
+      enable_url_filter: true     # 启用 URL 过滤
+      max_repeat_chars: 5         # 最大连续重复字符数
+      min_meaningful_ratio: 0.3   # 最小有意义字符比例
+
+  # 未来：财报数据源
+  - name: "report_primary"
+    type: "report"
+    enabled: false
+    config:
+      database_url: "${REPORT_DB_URL}"
+      query_timeout: 60
+
+  # 未来：新闻数据源
+  - name: "news_primary"
+    type: "news"
+    enabled: false
+    config:
+      api_endpoint: "${NEWS_API_ENDPOINT}"
+      api_key: "${NEWS_API_KEY}"

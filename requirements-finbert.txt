@@ -1,0 +1,5 @@
+# FinBERT 情绪分析依赖
+# 安装命令: pip install -r requirements-finbert.txt
+
+transformers>=4.30.0
+torch>=2.0.0

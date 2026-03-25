@@ -10,8 +10,9 @@ from datetime import datetime
 from typing import List, Optional
 from bs4 import BeautifulSoup
 
-from .models import GubaPost, CrawlerConfig
+from .models.crawler import GubaPost, CrawlerConfig
 from .anti_detection import get_stealth_headers
+from .constants import GUBA_BASE_URL, DEBUG_DIR, DATA_DIR
 
 
 # 配置日志
@@ -25,8 +26,6 @@ logger = logging.getLogger(__name__)
 class GubaCrawler:
     """东方财富股吧爬虫类"""
 
-    BASE_URL = "https://guba.eastmoney.com/list"
-
     def __init__(self, config: Optional[CrawlerConfig] = None):
         """
         初始化爬虫
@@ -39,8 +38,8 @@ class GubaCrawler:
         self.posts: List[GubaPost] = []
 
         # 创建必要的目录
-        Path("data").mkdir(exist_ok=True)
-        Path("debug").mkdir(exist_ok=True)
+        DATA_DIR.mkdir(exist_ok=True)
+        DEBUG_DIR.mkdir(exist_ok=True)
 
     async def __aenter__(self):
         """异步上下文管理器入口"""
@@ -54,7 +53,11 @@ class GubaCrawler:
     async def start(self):
         """启动爬虫，创建会话"""
         if self.session is None:
-            timeout = aiohttp.ClientTimeout(total=self.config.timeout)
+            # 验证超时配置
+            timeout_value = self.config.timeout
+            if timeout_value <= 0:
+                raise ValueError(f"timeout must be positive, got {timeout_value}")
+            timeout = aiohttp.ClientTimeout(total=timeout_value)
             self.session = aiohttp.ClientSession(timeout=timeout)
             logger.info("爬虫会话已创建")
 
@@ -80,7 +83,7 @@ class GubaCrawler:
         Returns:
             HTML文本，失败返回None
         """
-        url = f"{self.BASE_URL},{self.config.stock_code}_{page}.html"
+        url = f"{GUBA_BASE_URL},{self.config.stock_code}_{page}.html"
 
         for attempt in range(self.config.max_retries):
             try:
@@ -115,8 +118,8 @@ class GubaCrawler:
     def _save_debug_html(self, page: int, html: str):
         """保存调试HTML文件"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"debug/{self.config.stock_code}_page{page}_{timestamp}.html"
-        Path(filename).write_text(html, encoding='utf-8')
+        filename = DEBUG_DIR / f"{self.config.stock_code}_page{page}_{timestamp}.html"
+        filename.write_text(html, encoding='utf-8')
         logger.debug(f"调试HTML已保存: {filename}")
 
     def _parse_post_list(self, html: str) -> List[GubaPost]:
@@ -276,19 +279,21 @@ class GubaCrawler:
 
         if filename is None:
             date_str = datetime.now().strftime("%Y%m%d")
-            filename = f"data/guba_{self.config.stock_code}_{date_str}.json"
+            filename = DATA_DIR / f"guba_{self.config.stock_code}_{date_str}.json"
+        else:
+            filename = Path(filename)
 
         # 转换为字典列表
         data = [post.to_dict() for post in self.posts]
 
         # 保存文件
-        Path(filename).write_text(
+        filename.write_text(
             json.dumps(data, ensure_ascii=False, indent=2),
             encoding='utf-8'
         )
 
         logger.info(f"数据已保存到: {filename}")
-        return filename
+        return str(filename)
 
 
 async def main():

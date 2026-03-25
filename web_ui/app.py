@@ -9,9 +9,10 @@
 import sys
 from pathlib import Path
 
-# 添加项目路径
+# 添加项目根目录到 Python 路径
 _project_root = Path(__file__).parent.parent
-sys.path.insert(0, str(_project_root))
+if str(_project_root) not in sys.path:
+    sys.path.append(str(_project_root))
 
 from flask import Flask, render_template, jsonify, request
 import json
@@ -60,8 +61,8 @@ def get_market_state():
     return jsonify({
         'symbol': state.symbol,
         'current_price': state.current_price,
-        'price_change': state.price_change,
-        'price_change_pct': state.price_change_pct,
+        'price_change': state.current_price - state.previous_price,
+        'price_change_pct': state.price_change_pct(),
         'volume': state.volume,
         'timestamp': state.timestamp.isoformat()
     })

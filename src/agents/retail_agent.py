@@ -214,7 +214,11 @@ class RetailAgent(Agent):
             # 亏损：负面情绪放大
             if sentiment < 0:
                 # 负面情绪加重（但不超过-1）
-                adjusted = sentiment * min(self.loss_aversion, 1.0 / abs(sentiment))
+                abs_sentiment = abs(sentiment)
+                if abs_sentiment > 0:
+                    adjusted = sentiment * min(self.loss_aversion, 1.0 / abs_sentiment)
+                else:
+                    adjusted = sentiment
             else:
                 # 正面情绪衰减
                 adjusted = sentiment / self.loss_aversion

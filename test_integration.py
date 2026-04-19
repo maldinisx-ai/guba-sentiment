@@ -80,7 +80,7 @@ def test_guba_source():
     print(f"GubaDataSource created successfully")
     print(f"  Name: {source.name}")
     print(f"  Min post length: {source.min_post_length}")
-    print(f"  Spam keywords: {source.spam_keywords}")
+    # spam_keywords 已封装在 TextQualityFilter 内部
     print()
 
     # 检查数据可用性
